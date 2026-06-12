@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>阅伴 AI</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="library">
+        <div class="brand">
+          <div class="brand-mark">阅</div>
+          <div>
+            <strong>阅伴 AI</strong>
+            <span>陪你真正读懂书</span>
+          </div>
+        </div>
+
+        <label class="import-zone" for="book-upload">
+          <input id="book-upload" type="file" accept=".epub,.txt,.md,.markdown,.text" />
+          <span class="import-icon">+</span>
+          <span>导入 EPUB / TXT / Markdown</span>
+        </label>
+        <div id="import-status" class="import-status" aria-live="polite"></div>
+
+        <div class="library-head">
+          <span>书库</span>
+          <button class="icon-button" id="reset-demo" title="重置演示数据" type="button">↺</button>
+        </div>
+        <div id="book-list" class="book-list"></div>
+      </aside>
+
+      <main class="workspace">
+        <header class="reader-toolbar">
+          <button class="icon-button" id="toggle-library" title="收起书库" type="button">☰</button>
+          <div class="book-meta">
+            <span id="current-title">选择一本书开始</span>
+            <small id="current-author"></small>
+            <div class="reading-progress" id="reading-progress" aria-label="阅读进度">
+              <i></i>
+              <em>0%</em>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <button class="icon-button chapter-nav" id="prev-chapter" title="上一章" type="button">‹</button>
+            <button class="icon-button chapter-nav" id="next-chapter" title="下一章" type="button">›</button>
+            <button class="icon-button" id="open-settings" title="阅读设置" type="button">Aa</button>
+            <button class="icon-button" id="toggle-panel" title="打开侧栏" type="button">▣</button>
+          </div>
+        </header>
+
+        <section class="reader-stage">
+          <article id="reader" class="reader" tabindex="0"></article>
+          <div id="selection-popover" class="selection-popover" hidden>
+            <div class="selection-popover-head">
+              <span>选区助手</span>
+              <strong id="selection-count">已选 0 字</strong>
+            </div>
+            <p id="selection-preview" class="selection-preview"></p>
+            <div class="selection-action-grid" aria-label="AI 阅读辅助">
+              <button type="button" data-action="explain"><strong>拆解</strong><span>讲清逻辑</span></button>
+              <button type="button" data-action="plain"><strong>大白话</strong><span>换种说法</span></button>
+              <button type="button" data-action="example"><strong>举例</strong><span>贴近生活</span></button>
+              <button type="button" data-action="extract"><strong>提炼</strong><span>抓住观点</span></button>
+            </div>
+            <div class="selection-save-row">
+              <button type="button" data-action="question">追问</button>
+              <button type="button" data-action="note">AI 笔记</button>
+              <button type="button" data-action="save-note">存原文</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="companion-panel" id="companion-panel">
+        <nav class="tabs" aria-label="阅读侧栏">
+          <button class="tab is-active" type="button" data-tab="guide">导读</button>
+          <button class="tab" type="button" data-tab="toc">目录</button>
+          <button class="tab" type="button" data-tab="ask">问答</button>
+          <button class="tab" type="button" data-tab="notes">笔记</button>
+          <button class="tab" type="button" data-tab="settings">设置</button>
+        </nav>
+
+        <section class="panel-section is-active" id="tab-guide"></section>
+        <section class="panel-section" id="tab-toc">
+          <div id="toc-list" class="toc-list"></div>
+        </section>
+        <section class="panel-section" id="tab-ask">
+          <div id="answer-list" class="answer-list"></div>
+          <form id="ask-form" class="ask-form">
+            <textarea id="ask-input" rows="2" placeholder="问这本书里的任何问题"></textarea>
+            <button type="submit" title="发送">↵</button>
+          </form>
+        </section>
+        <section class="panel-section" id="tab-notes">
+          <div class="note-filter">
+            <button class="is-active" type="button" data-note-filter="all">全部</button>
+            <button type="button" data-note-filter="highlight">划线</button>
+            <button type="button" data-note-filter="ai">AI 问答</button>
+            <button type="button" data-note-filter="bookmark">书签</button>
+          </div>
+          <div class="note-actions">
+            <button type="button" id="add-bookmark">添加书签</button>
+            <button type="button" id="export-notes">导出 Markdown</button>
+            <button type="button" id="export-report">导出报告</button>
+            <button type="button" id="export-backup">导出备份</button>
+            <label class="backup-import" for="backup-upload">
+              <input id="backup-upload" type="file" accept=".json,application/json" />
+              导入备份
+            </label>
+            <button type="button" id="clear-notes">清空记录</button>
+          </div>
+          <div id="notes-list" class="notes-list"></div>
+        </section>
+        <section class="panel-section" id="tab-settings">
+          <div class="guide-card ai-status-card">
+            <h3>AI 接入状态</h3>
+            <p id="ai-config-status">正在读取本地配置...</p>
+            <form class="api-config-form" id="api-config-form">
+              <div class="api-presets" aria-label="AI 服务">
+                <button class="is-active" type="button" data-api-preset="deepseek">DeepSeek</button>
+              </div>
+              <label class="api-field" for="api-base-url">
+                <span>接口地址</span>
+                <input id="api-base-url" name="baseUrl" type="url" autocomplete="off" value="https://api.deepseek.com" readonly />
+              </label>
+              <label class="api-field" for="api-model">
+                <span>模型</span>
+                <input id="api-model" name="model" type="text" autocomplete="off" placeholder="deepseek-chat" />
+              </label>
+              <label class="api-field" for="api-key">
+                <span>API Key</span>
+                <input id="api-key" name="apiKey" type="password" autocomplete="new-password" placeholder="留空则保留已保存 Key" />
+              </label>
+              <div class="api-config-actions">
+                <button type="submit">保存 API</button>
+                <button class="secondary" type="button" id="test-api-config">测试连接</button>
+                <span id="api-config-message" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+          <div class="setting-row">
+            <label for="font-slider">字号</label>
+            <input id="font-slider" type="range" min="16" max="24" step="1" />
+          </div>
+          <div class="setting-row">
+            <label for="width-slider">页宽</label>
+            <input id="width-slider" type="range" min="620" max="920" step="20" />
+          </div>
+          <div class="setting-row">
+            <label for="line-slider">行距</label>
+            <input id="line-slider" type="range" min="1.55" max="2.1" step="0.05" />
+          </div>
+          <div class="setting-row">
+            <label for="paragraph-slider">段距</label>
+            <input id="paragraph-slider" type="range" min="0.75" max="1.8" step="0.05" />
+          </div>
+          <div class="setting-row split">
+            <span>字体风格</span>
+            <div class="segmented">
+              <button type="button" data-font-family="serif">衬线</button>
+              <button type="button" data-font-family="song">宋体</button>
+              <button type="button" data-font-family="sans">黑体</button>
+              <button type="button" data-font-family="kai">楷体</button>
+              <button type="button" data-font-family="mono">等宽</button>
+              <button type="button" data-font-family="system">系统</button>
+            </div>
+          </div>
+          <div class="setting-row split">
+            <span>阅读模式</span>
+            <div class="segmented">
+              <button type="button" data-theme="paper">纸张</button>
+              <button type="button" data-theme="mist">雾灰</button>
+              <button type="button" data-theme="night">夜读</button>
+            </div>
+          </div>
+          <div class="setting-row split">
+            <span>翻阅方式</span>
+            <div class="segmented">
+              <button type="button" data-reading-mode="scroll">上下滑动</button>
+              <button type="button" data-reading-mode="page">翻页阅读</button>
+            </div>
+          </div>
+          <div class="setting-row split">
+            <span>阅读背景</span>
+            <div class="segmented swatch-segmented">
+              <button type="button" data-reader-bg="paper">纸白</button>
+              <button type="button" data-reader-bg="warm">暖白</button>
+              <button type="button" data-reader-bg="mist">青灰</button>
+              <button type="button" data-reader-bg="night">夜幕</button>
+            </div>
+          </div>
+          <div class="setting-row split">
+            <span>正文颜色</span>
+            <div class="segmented swatch-segmented">
+              <button type="button" data-reader-ink="soft">柔黑</button>
+              <button type="button" data-reader-ink="ink">深墨</button>
+              <button type="button" data-reader-ink="gray">灰黑</button>
+              <button type="button" data-reader-ink="night">浅灰</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label for="curtain-slider">幕布</label>
+            <input id="curtain-slider" type="range" min="0.65" max="1" step="0.05" />
+          </div>
+          <button class="secondary full-width" type="button" id="reset-appearance">恢复默认外观</button>
+        </section>
+      </aside>
+    </div>
+
+    <script src="./assets/jszip.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

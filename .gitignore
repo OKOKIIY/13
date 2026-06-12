@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+test-results/
+playwright-report/
+server.err.log
+server.out.log
+npm-debug.log*
