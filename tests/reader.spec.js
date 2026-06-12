@@ -76,7 +76,7 @@ test("loads reader and renders demo content", async ({ page }) => {
   await expect(page.locator(".app-shell")).toHaveClass(/library-collapsed/);
   await expect(page.locator(".app-shell")).toHaveClass(/panel-collapsed/);
   await page.locator("#toggle-panel").click();
-  await expect(page.locator(".workbench-hero")).toContainText("今日阅读");
+  await expect(page.locator(".workbench-hero")).toContainText("证据链式 AI 阅读");
 });
 
 test("toggles sidebars and reading modes", async ({ page }) => {

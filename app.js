@@ -1151,8 +1151,8 @@ function renderAiConfigStatus() {
   if (els.apiKey) els.apiKey.value = "";
   updateApiPresetButtons("deepseek");
   els.aiConfigStatus.innerHTML = config.apiKey
-    ? `已保存 DeepSeek Key。模型：<strong>${escapeHtml(config.model)}</strong><br>书籍和 Key 只保存在当前浏览器。`
-    : `还没有保存 DeepSeek API Key。填好后即可在 GitHub Pages 上直接使用。`;
+    ? `已保存 DeepSeek Key。模型：<strong>${escapeHtml(config.model)}</strong><br>你的书、笔记和 Key 只保存在当前浏览器。`
+    : `填入自己的 DeepSeek Key 后即可使用。Key 只保存在当前浏览器，不会上传到本站服务器。`;
   els.aiConfigStatus.classList.toggle("is-ready", Boolean(config.apiKey));
 }
 
@@ -1427,15 +1427,25 @@ function renderGuide() {
   const latestAnswer = answers[answers.length - 1];
   const latestNote = notes[notes.length - 1];
   const progress = Math.round(getBookProgress(book) * 100);
+  const hasApiKey = Boolean(getSavedApiConfig().apiKey);
   els.guide.innerHTML = `
     <div class="workbench-hero">
-      <span>今日阅读</span>
+      <span>证据链式 AI 阅读</span>
       <h3>${escapeHtml(book.title)}</h3>
-      <p>${escapeHtml(guide.overview)}</p>
+      <p>${escapeHtml(guide.overview)} 选中卡住的句子，让 AI 先给一句话答案，再给原文依据和下一步读法。</p>
       <div class="workbench-meter">
         <i style="width:${progress}%"></i>
         <em>${progress}%</em>
       </div>
+    </div>
+    <div class="guide-card onboarding-card">
+      <h3>3 步开始</h3>
+      <ol>
+        <li class="${hasApiKey ? "is-done" : ""}"><strong>接入 DeepSeek</strong><span>${hasApiKey ? "已保存到当前浏览器" : "点 Aa 填入自己的 Key"}</span></li>
+        <li><strong>导入一本书</strong><span>支持 EPUB / TXT / Markdown，本地解析</span></li>
+        <li><strong>边读边问</strong><span>选中文字，生成带原文依据的读书卡片</span></li>
+      </ol>
+      <p>你的书籍、笔记和 API Key 都只留在当前浏览器。清缓存或换设备前，记得在“笔记”里导出备份。</p>
     </div>
     ${renderSprintPanel(book)}
     <div class="workbench-grid">

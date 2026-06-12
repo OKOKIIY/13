@@ -899,6 +899,64 @@ body.reading-page-mode .reader-stage::-webkit-scrollbar {
   width: 100%;
 }
 
+.onboarding-card {
+  border-left: 4px solid var(--accent);
+}
+
+.onboarding-card ol {
+  counter-reset: onboarding;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.onboarding-card li {
+  align-items: center;
+  background: rgba(47, 111, 104, 0.06);
+  border: 1px solid rgba(47, 111, 104, 0.12);
+  border-radius: 8px;
+  counter-increment: onboarding;
+  display: grid;
+  gap: 2px 10px;
+  grid-template-columns: 28px minmax(0, 1fr);
+  min-height: 48px;
+  padding: 8px 10px;
+}
+
+.onboarding-card li::before {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  content: counter(onboarding);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 900;
+  grid-row: span 2;
+  height: 26px;
+  justify-content: center;
+  width: 26px;
+}
+
+.onboarding-card li.is-done::before {
+  background: var(--accent);
+  color: #fff;
+  content: "✓";
+}
+
+.onboarding-card li strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.onboarding-card li span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .answer-list {
   display: grid;
   gap: 28px;
